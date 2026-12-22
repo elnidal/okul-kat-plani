@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
 <title>Okul kat planları</title>
-<meta name="claude:search" content="Mehmet Akif Ersoy İlkokulu ve Ortaokulu için beş katın kat planı. Kat seçilir, aynı kat hem 2B çizim hem döndürülebilen 3B model olarak görünür; sınıf ya da oda adıyla arama yapılır. Renkli odalı mimari plan, bina haritası, school floor plan, building map.">
+<meta name="claude:search" content="Mehmet Akif Ersoy İlkokulu ve Ortaokulu için beş katın kat planı. Kat seçilir, aynı kat döndürülebilen 3B model ya da 2B çizim olarak görünür; sınıf ya da oda adıyla arama yapılır. Renkli odalı mimari plan, bina haritası, school floor plan, building map.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
@@ -24,14 +24,14 @@ header button[aria-pressed=true]{background:#fff;color:#17408b;border-color:#fff
 :focus-visible{outline:3px solid #f5b700;outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .top{justify-content:space-between;margin-bottom:12px}
-#floors3 button{flex:0 1 auto}#floors button{flex:0 1 auto}
+[hidden]{display:none!important}.alt{margin-top:12px}#floors button{flex:0 1 auto}
 #q{padding:4px 14px;border:0;background:#fff;color:#14213d;width:min(260px,100%)}
 #res{margin-top:10px}#res:empty{display:none}
 .scroll{overflow-x:auto}
 .paper{background:#fff;border:1px solid var(--line);border-radius:6px}
 .paper svg{display:block;width:100%;min-width:1000px;height:auto}
-.hint{color:var(--soft);margin:8px 0 28px;font-size:15px}
-#three{height:clamp(340px,60vh,620px);background:#dfe7f3;border-radius:6px;overflow:hidden;color:#14213d;display:grid;place-items:center;touch-action:none}
+.hint{color:var(--soft);margin:10px 0;font-size:15px}
+#three{height:clamp(340px,50vw,640px);max-height:max(340px,64vh);background:#dfe7f3;border-radius:6px;overflow:hidden;color:#14213d;display:grid;place-items:center;touch-action:none}
 #three canvas{display:block;cursor:grab}
 #print{display:none}
 @media(max-width:600px){header button,.top button{padding-inline:12px}}
@@ -46,14 +46,17 @@ header button[aria-pressed=true]{background:#fff;color:#17408b;border-color:#fff
 <div class="row" id="res" aria-live="polite"></div>
 </header>
 <main>
-<div class="row top"><h2 id="t2"></h2></div>
-<div class="scroll paper" id="plan" tabindex="0" aria-label="2 boyutlu kat planı"></div>
-<p class="hint">Oda sıraları el çizimlerine, 2. kat merdiven karşısı fotoğraflara göredir. Ölçü alınmadığı için oda genişlikleri tahminidir.</p>
-<div class="row top"><h2>3 boyutlu görünüm</h2><div class="row">
-<button id="up" aria-label="Üstten bak">Üstten</button><button id="in" aria-label="Yakınlaştır">+</button><button id="out" aria-label="Uzaklaştır">−</button><button id="reset">Sıfırla</button></div></div>
-<div class="row" id="floors3" role="group" aria-label="3 boyutlu modelde kat seçimi" style="margin-bottom:12px"></div>
+<div class="row top"><h2 id="t2"></h2><div class="row" id="gor" role="group" aria-label="Görünüm"><button data-g="3">3 boyutlu</button><button data-g="2">2 boyutlu</button></div></div>
+<section id="g3">
 <div id="three">3B model yükleniyor…</div>
-<p class="hint">Sürükleyerek döndürün, + ve − ile yaklaşıp uzaklaşın. Tüm bina açıkken bir kata dokunursanız o kat açılır.</p>
+<div class="row alt"><button id="in" aria-label="Yakınlaştır">+</button><button id="out" aria-label="Uzaklaştır">−</button><button id="sola" aria-label="Sola döndür">Sola</button><button id="saga" aria-label="Sağa döndür">Sağa</button><button id="up">Üstten</button><button id="reset">Sıfırla</button></div>
+<p class="hint">Fareyle ya da parmağınızla sürükleyip döndürün. Telefonda iki parmakla yaklaştırın. Tüm bina açıkken bir kata dokunursanız o kat açılır.</p>
+</section>
+<section id="g2" hidden>
+<div class="scroll paper" id="plan" tabindex="0" aria-label="2 boyutlu kat planı"></div>
+<p class="hint">Yana kaydırarak planın tamamını görebilirsiniz.</p>
+</section>
+<p class="hint">Oda sıraları el çizimlerine, 2. kat merdiven karşısı fotoğraflara göredir. Ölçü alınmadığı için oda genişlikleri tahminidir.</p>
 </main>
 <div id="print"></div>
 <script>/**
@@ -1176,15 +1179,15 @@ function svg(f){let s='',lab='';
 
 const $=i=>document.getElementById(i);let cur=1,mode='one',hit=null,draw3=()=>{},home3=()=>{};
 $('print').innerHTML=F.map(f=>`<section><div><h2>Mehmet Akif Ersoy İlkokulu ve Ortaokulu</h2><p>${f.ad} planı</p></div>${svg(f).replace('id="mark"','')}</section>`).join('');
-const kb=F.map((f,i)=>`<button data-i="${i}">${f.ad}</button>`).join('');$('floors').innerHTML=kb;$('floors3').innerHTML='<button data-i="-1">Tüm bina</button>'+kb;
-function show(i,r,m='one'){const deg=m!=mode;cur=i;mode=m;hit=r||null;const f=F[i];$('t2').textContent=f.ad+' planı';$('plan').innerHTML=svg(f);
- document.querySelectorAll('#floors button').forEach((b,k)=>b.setAttribute('aria-pressed',k==i));
+const kb=F.map((f,i)=>`<button data-i="${i}">${f.ad}</button>`).join('');$('floors').innerHTML='<button data-i="-1">Tüm bina</button>'+kb;let gor='3';
+function show(i,r,m='one'){const deg=m!=mode;cur=i;mode=m;hit=r||null;const f=F[i];$('t2').textContent=m=='all'?'Tüm bina':f.ad+' planı';if(m=='all')gor='3';$('g3').hidden=gor!='3';$('g2').hidden=gor!='2';document.querySelectorAll('#gor button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==gor));$('plan').innerHTML=svg(f);
  if(hit){const m=$('mark');for(const [a,v] of [['x',(hit.hb||[hit.x])[0]],['y',hit.hb?D+C:hit.y],['width',hit.hb?hit.hb[1]:hit.w],['height',hit.hb?D:hit.h],['visibility','visible']])m.setAttribute(a,v);
   const p=$('plan');p.scrollLeft=(hit.x+hit.w/2)/W*p.scrollWidth-p.clientWidth/2}
- document.querySelectorAll('#floors3 button').forEach(b=>b.setAttribute('aria-pressed',mode=='all'?b.dataset.i<0:b.dataset.i==i));
+ document.querySelectorAll('#floors button').forEach(b=>b.setAttribute('aria-pressed',mode=='all'?b.dataset.i<0:b.dataset.i==i));
  draw3();if(deg)home3()}
 const sec=(i,m)=>{show(i,null,m);try{history.replaceState(null,'','#'+F[i].id)}catch{}};
-$('floors').onclick=$('floors3').onclick=e=>{const b=e.target.closest('button');if(b)+b.dataset.i<0?sec(cur,'all'):sec(+b.dataset.i,'one')};
+$('gor').onclick=e=>{const b=e.target.closest('button');if(b){gor=b.dataset.g;show(cur,hit,gor=='2'?'one':mode)}};
+$('floors').onclick=e=>{const b=e.target.closest('button');if(b)+b.dataset.i<0?sec(cur,'all'):sec(+b.dataset.i,'one')};
 const norm=s=>s.toLocaleLowerCase('tr').replace(/[^a-zçğıöşü0-9]/g,'');let found=[];
 $('q').oninput=()=>{const q=norm($('q').value);found=[];if(q)F.forEach((f,i)=>f.r.forEach(r=>{if(norm(name(r)).includes(q))found.push([i,r])}));
  $('res').innerHTML=!q?'':found.length?found.slice(0,12).map(([i,r],k)=>`<button data-k="${k}">${name(r)}, ${F[i].ad}</button>`).join(''):'Bu adla bir oda yok.';
@@ -1246,7 +1249,10 @@ addEventListener('hashchange',fromHash);fromHash();
  addEventListener('pointerup',e=>{if(mode!='all'||e.target!=R.domElement||Math.hypot(e.clientX-px,e.clientY-py)>6)return;
   const b=R.domElement.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},cam);
   const h=rc.intersectObjects(groups,true)[0];if(h)sec(groups.findIndex(g=>g.children.includes(h.object)),'one')});
- $('up').onclick=()=>home(true);$('reset').onclick=()=>home();
+ $('up').onclick=()=>home(true);
+ const cevir=a=>{cam.position.sub(ctl.target).applyAxisAngle(new THREE.Vector3(0,1,0),a).add(ctl.target);ctl.update();soon()};$('sola').onclick=()=>cevir(-.4);$('saga').onclick=()=>cevir(.4);
+ // Tekerlek sayfayı kaydırsın; iki parmakla yakınlaştırma yalnızca dokunmatikte açık
+ R.domElement.addEventListener('pointerdown',e=>{ctl.enableZoom=e.pointerType=='touch'},true);$('reset').onclick=()=>home();
  const zoom=k=>{cam.position.sub(ctl.target).multiplyScalar(k).add(ctl.target);ctl.update();soon()};$('in').onclick=()=>zoom(.8);$('out').onclick=()=>zoom(1.25);
  const ro=new ResizeObserver(()=>{const w=box.clientWidth,h=box.clientHeight;if(!w)return;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();home();render()});ro.observe(box);
  place();
