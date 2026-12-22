@@ -74,7 +74,7 @@ ol{padding-left:24px;margin:0 0 12px}li{margin:8px 0;overflow-wrap:anywhere}li b
 <p class="hint">Notlar siz gönderene kadar yalnızca bu cihazda durur.</p></div>
 <p id="durum" role="status"></p>
 </section>
-<p class="hint">Oda sıraları el çizimlerine, 2. kat merdiven karşısı fotoğraflara göredir. Ölçü alınmadığı için oda genişlikleri tahminidir.</p>
+<p class="hint">Oda sıraları okulda hazırlanan çizimlere, 2. kat merdiven karşısı fotoğraflara göredir. Ölçü alınmadığı için oda genişlikleri tahminidir.</p>
 </main>
 <div id="print"></div>
 <script>/**
@@ -1135,15 +1135,23 @@ ol{padding-left:24px;margin:0 0 12px}li{margin:8px 0;overflow-wrap:anywhere}li b
 // Üst sıra (k): merdiven ve asansör tarafı. Alt sıra (g): giriş tarafı.
 // Oda: [ad, genişlik, tür]   | işareti satır böler
 const W=72,D=7.5,C=4,H=2*D+C;
-const COL={s:'#ffe08a',a:'#a9cdf5',o:'#b9e3cf',w:'#dde1e8',m:'#f6a8a0',l:'#c9b8ea',t:'#e9dccb',h:'#f7f0e0'};
+const COL={s:'#ffe08a',a:'#a9cdf5',o:'#b9e3cf',w:'#dde1e8',m:'#f6a8a0',l:'#c9b8ea',t:'#e9dccb',h:'#f7f0e0',e:'#bfe8c9'};
 // s sınıf, a idare/öğretmen, o ortak/özel derslik, w WC, m merdiven, l asansör, t teknik/depo, h açık hol
 const core=[['Asansör',3,'l'],['Merdiven',6,'m'],['Asansör',3,'l']],Y=['Yangın|merdiveni',4,'m'];
 const F=[
 {id:'bodrum',ad:'Bodrum',k:[['Merdiven',4,'m'],['Kazan|dairesi',5.5,'t'],['Depo /|arşiv',5.5,'t'],['Mescit|kız|öğrenci',6,'o'],['Mescit erkek|öğrenci',6,'o',{ust:2.6}],...core.map(r=>[...r,{ust:2.2}]),['Konferans salonu',19,'o'],['Erkek|WC',5,'w'],['Kız|WC',5,'w'],['Merdiven',4,'m']],
  g:[['Su deposu',6,'t'],['Depo /|arşiv',6,'t'],['Spor salonu',36,'o'],['WC',5,'w'],['Soyunma|odası',5,'t'],['Duşlar',4,'w'],['Öğretmen|odası',5,'a'],['Elektrik|odası',5,'t']],
  ek:[{n:'Mescit|iç odası',c:'o',x:21,w:6,h:2.6,kapi:{x:25.4,y:2.6,g:1.1,s:1}},{n:'Konferans ses odası',c:'o',x:27,w:12,h:2.2,kapi:{v:1,x:39,y:.5,g:1.2,s:1}}],cikis:[6.1,1.6]},
-{id:'zemin',ad:'Zemin kat',ana:27,k:[...core,['Kantin',13,'o'],['Engelli|WC',4,'w'],['Kız WC',6,'w'],['Erkek WC',6,'w'],Y],
- g:[['Nöbetçi|masası',3,'h'],['Giriş holü',6,'h'],['Personel|odası',3.5,'a'],['Sistem|odası',3.5,'t'],['Müdür|yardımcısı|odası',4,'a'],['Özel|Eğitim 1',5,'s'],['4/D',7,'s'],['Özel|Eğitim 2',5,'s'],['Kütüphane',8,'o']]},
+{id:'zemin',ad:'Zemin kat',giris:1,k:[],g:[],kor:[15.5,54],
+ // oda: [ad, tür, x, y, genişlik, derinlik]; kp: [oda sırası, x, y, genişlik, yön, dikey mi]; dv: ek duvar [x1,y1,x2,y2]
+ oda:[['Acil çıkış','e',0,0,1.8,7.5],['Merdiven','m',1.8,0,2.6,7.5],['WC','w',4.4,0,3.5,7.5],['WC','w',7.9,0,3.6,7.5],['Anasınıfı','s',11.5,0,7.75,7.5],['Anasınıfı','s',19.25,0,7.75,7.5],
+  ['Asansör','l',27,0,3,7.5],['Merdiven','m',30,0,6,7.5],['Asansör','l',36,0,3,7.5],['Kantin','o',39,0,4.4,7.5],['Yemekhane','o',43.4,0,14,7.5],['Kantin','o',57.4,0,3.1,7.5],['WC','w',60.5,0,2.8,7.5],['WC','w',63.3,0,4.1,5],['WC','w',64.8,5,2.6,2.5],['Merdiven','m',67.4,0,2.8,7.5],['Acil çıkış','e',70.2,0,1.8,7.5],
+  ['Küçük|oda','t',0,11.5,1.8,1.9],['Anasınıfı','s',0,13.4,4.4,5.6],['Mutfak','o',4.4,11.5,14.85,7.5],['Anasınıfı','s',19.25,11.5,7.75,7.5],['Nöbetçi|masası','h',27,11.5,3,3.8],['Depo','t',27,15.3,3,3.7],['Giriş holü','h',30,11.5,6,7.5],
+  ['Sistem|odası','t',36,11.5,3,3.8],['Personel','a',36,15.3,3,3.7],['Müdür|yardımcısı|odası','a',39,11.5,3,7.5],['Özel|Eğitim 1','s',42,11.5,4.5,7.5],['4/D','s',46.5,11.5,6,7.5],['Özel|Eğitim 2','s',52.5,11.5,4.5,7.5],['Kütüphane','o',57,11.5,15,7.5]],
+ kp:[[1,2.5,7.5,1.2,1],[2,5.5,7.5,1.4,-1],[3,9.4,7.5,1.4,-1],[4,12.3,7.5,1.4,1],[5,24.6,7.5,1.4,1],[6,28,7.5,1,1],[8,37,7.5,1,1],[9,41,7.5,1.4,1],[10,44.2,7.5,1.4,-1],[10,55.2,7.5,1.4,-1],[11,57.4,1.4,1.4,-1,1],[12,61,7.5,1.3,-1],[13,63.45,5,1.2,1],[14,65,7.5,1.1,1],[15,68.2,7.5,1.2,-1],
+  [17,.2,11.5,1.3,-1],[18,2.6,13.4,1.3,-1],[19,7,11.5,1.4,-1],[19,14.4,11.5,1.4,-1],[20,27,16.5,1.4,-1,1],[24,36.4,11.5,1.4,-1],[25,36,15.5,1.4,1,1],[26,39.7,11.5,1.4,1],[27,42.4,11.5,1.4,-1],[28,47.2,11.5,1.4,-1],[29,54.7,11.5,1.4,-1],[30,65.2,11.5,1.4,-1],[30,66.6,11.5,1.4,-1],
+  [23,4.4,8.1,1.4,1,1],[23,4.4,9.5,1.4,1,1],[23,27,8.8,1.4,1,1],[23,31.6,17.1,1.4,1],[23,33,17.1,1.4,1]],
+ dv:[[4.4,7.5,4.4,13.4],[1.8,11.5,1.8,13.4],[27,7.5,27,11.5],[30,17.1,36,17.1]]},
 {id:'kat-1',ad:'1. kat',k:[Y,['Temizlik|odası',3.5,'t'],['Kadın|öğretmen|WC',4,'w'],['WC',4,'w'],['2/C',6,'s'],['Öğretmenler|odası',5.5,'a'],...core,['Fen|laboratuvarı',9,'o'],['1/B',6.5,'s'],['1/A',6.5,'s'],['Erkek|WC',4,'w'],['Engelli|WC',3,'w'],Y],
  g:[['3/A',8,'s'],['3/B',8,'s'],['2/D',7,'s'],['Okul aile|birliği',7,'a',{yan:1}],['Okul|müdürü',6,'a',{nis:3.3}],['Ölçme|değerlendirme',7,'a',{yan:-1}],['Elektrik|odası',3,'t'],['2/B',6.5,'s'],['2/A',6.5,'s'],['1/C',6.5,'s'],['1/D',6.5,'s']]},
 {id:'kat-2',ad:'2. kat',k:[Y,['Temizlik|odası',4,'t'],['Kadın|öğretmen|WC',5,'w'],['5/D',7,'s'],['5/B',7,'s'],...core,['Bilişim|teknolojileri|odası',9,'o'],['3/C',6.5,'s'],['4/B',6.5,'s'],['Erkek|WC',4,'w'],['Engelli|WC',3,'w'],Y],
@@ -1151,27 +1159,35 @@ const F=[
 {id:'kat-3',ad:'3. kat',k:[Y,['Temizlik|odası',3.5,'t'],['Bay|öğretmen|WC',4,'w'],['WC',3.5,'w'],['8/B',6.5,'s'],['Müzik|dersliği',5.5,'o'],...core,['Öğretmenler|odası',7,'a'],['8/A',7.5,'s'],['8/C',7.5,'s'],['Erkek|WC',4,'w'],['Engelli|WC',3,'w'],Y],
  g:[['8/D',8,'s'],['7/A',8,'s'],['7/B',7,'s'],['Ortaokul müdür|yardımcısı|odası',7,'a',{yan:1}],['',6,'o',{nis:3.3,ac:'e'}],['Teknoloji|tasarım|sınıfı',7,'o',{kapisiz:1,hb:[30,13]}],['Elektrik|odası',3,'t'],['7/C',6.5,'s'],['7/D',6.5,'s'],['6/D',6.5,'s'],['6/C',6.5,'s']]}];
 
-for(const f of F){f.r=[];const x0=f.ana||0; // ust: odanın arkasında ayrılan şerit; ek: o şeritteki iç odalar; cikis: dışarı açılan kapı [x, genişlik]
- if(f.ana)f.r.push({n:'Anasınıfı',c:'s',x:0,y:0,w:f.ana,h:H,side:'e'});
+for(const f of F){f.r=(f.oda||[]).map(([n,c,x,y,w,h])=>({n,c,x,y,w,h,side:y<D?'s':'n'}));if(f.oda)f.K=f.kp.map(([i,x,y,g,s,v])=>({r:f.r[i],x,y,g,s,v}));const x0=0; // ust: odanın arkasında ayrılan şerit; ek: o şeritteki iç odalar; cikis: dışarı açılan kapı [x, genişlik]
  for(const s of ['k','g']){let x=x0;for(const [n,w,c,o={}] of f[s]){const k=o.nis||0,u=o.ust||0;f.r.push({n,c,x,y:s=='k'?u:D+C+k,w,h:D-k-u,side:s=='k'?'s':'n',...o});x+=w}
-  if(Math.abs(x-W)>.01)console.error('Genişlik toplamı hatalı',f.ad,s,x)}
+  if(!f.oda&&Math.abs(x-W)>.01)console.error('Genişlik toplamı hatalı',f.ad,s,x)}
  for(const e of f.ek||[])f.r.push({y:0,side:'i',...e});
  for(const r of f.r){const L=r.n.split('|'),m=Math.max(...L.map(l=>l.length)),cls=/^\d\/[A-Z]$/.test(r.n)||r.n=='Anasınıfı';
-  const yatay=(r.w-.5)/(m*.56);r.L=L;r.fs=Math.min(cls?1.7:.95,yatay);r.rot=!cls&&r.side!='i'&&yatay<.75;
+  const yatay=(r.w-.5)/(m*.56);r.L=L;r.fs=Math.min(cls?1.7:.95,yatay);r.rot=!cls&&r.h>6&&yatay<.75;
   if(r.rot)r.fs=Math.min(.95,(r.h-2.4)/(m*.58),(r.w-.7)/(L.length*1.15));
   r.open=r.c=='h'||(r.c=='m'&&r.n=='Merdiven'&&r.w==6)}}
 const name=r=>r.n.replace(/\|/g,' ');
 
 // ac: girinti dibindeki oda yanındaki odayla birleşik (w sol, e sağ); hb: aramada işaretlenecek alan [x, genişlik]
 // Kapılar: v=1 dikey duvarda; g genişlik; s açıldığı yön. nis: koridordan içeri girinti, yan: kapısı girintiye bakan oda
-function doors(f){return f.r.filter(r=>!r.open&&!r.kapisiz).map(r=>{const g=Math.min(1.3,r.w*.45);
+function doors(f){return f.K||f.r.filter(r=>!r.open&&!r.kapisiz).map(r=>{const g=Math.min(1.3,r.w*.45);
  if(r.kapi)return{r,...r.kapi};
  if(r.side=='e')return{r,v:1,x:r.w,y:D+C/2-1,g:2,s:-1};
  if(r.yan)return{r,v:1,x:r.yan>0?r.x+r.w:r.x,y:D+C+(r.yan>0?.9:1.9),g,s:-r.yan};
  if(r.nis)return{r,x:r.x+.6,y:r.y,g,s:1};
  return{r,x:r.c=='l'?r.x+r.w/2-g/2:r.x+r.w-g-.5,y:r.side=='s'?D:D+C,g,s:r.side=='s'?-1:1}})}
 // Duvarlar: [x1,y1,x2,y2]; kapı yerinde boşluk bırakılır
-function walls(f){const cx=f.cikis,o=[...(cx?[[0,0,cx[0],0],[cx[0]+cx[1],0,W,0]]:[[0,0,W,0]]),[0,0,0,H],[W,0,W,H]],gi=f.r.find(r=>r.n=='Giriş holü'),K=doors(f);
+// Tek tek yerleştirilen katta: oda kenarları birleştirilir, kapı boşlukları çıkarılır
+function duvar2(f){const L={},ekle=(v,c,a,b)=>{const k=v+'|'+c.toFixed(2);(L[k]=L[k]||[]).push([a,b])},o=[];
+ for(const r of f.r)if(r.c!='h'){const a=r.x+r.w,b=r.y+r.h;ekle(0,r.y,r.x,a);if(!r.open)ekle(0,b,r.x,a);ekle(1,r.x,r.y,b);ekle(1,a,r.y,b)}
+ ekle(0,0,0,W);ekle(0,H,0,W);ekle(1,0,0,H);ekle(1,W,0,H);for(const [a,b,c,d] of f.dv)a==c?ekle(1,a,b,d):ekle(0,b,a,c);
+ const bos=[...f.K,{x:31.5,y:H,g:3},{v:1,x:0,y:D+.6,g:C-1.2}];
+ for(const k in L){const [v,c]=k.split('|').map(Number),B=[];for(const [a,b] of L[k].sort((p,q)=>p[0]-q[0])){const e=B[B.length-1];if(e&&a<=e[1]+.001)e[1]=Math.max(e[1],b);else B.push([a,b])}
+  const G=bos.filter(k=>!!k.v==!!v&&Math.abs((v?k.x:k.y)-c)<.01).map(k=>{const a=v?k.y:k.x;return[a,a+k.g]}).sort((p,q)=>p[0]-q[0]);
+  for(let [a,b] of B){for(const [p,q] of G)if(q>a&&p<b){if(p>a)o.push(v?[c,a,c,p]:[a,c,p,c]);a=q}if(b-a>.01)o.push(v?[c,a,c,b]:[a,c,b,c])}}
+ return o}
+function walls(f){if(f.oda)return duvar2(f);const cx=f.cikis,o=[...(cx?[[0,0,cx[0],0],[cx[0]+cx[1],0,W,0]]:[[0,0,W,0]]),[0,0,0,H],[W,0,W,H]],gi=f.r.find(r=>r.n=='Giriş holü'),K=doors(f);
  if(gi)o.push([0,H,gi.x+1.5,H],[gi.x+gi.w-1.5,H,W,H]);else o.push([0,H,W,H]);
  const dik=(x,a,b)=>{const k=K.find(k=>k.v&&Math.abs(k.x-x)<.01&&k.y>=a&&k.y<b);if(k)o.push([x,a,x,k.y],[x,k.y+k.g,x,b]);else o.push([x,a,x,b])};
  for(const r of f.r){if(r.side=='e'){dik(r.w,0,H);continue}
@@ -1194,11 +1210,12 @@ function svg(f){let s='',lab='';
   if(r.c=='m'||r.c=='l'){rot=false;fs=Math.min(.95,(r.w-.3)/(m*.56))}
   lab+=`<text transform="translate(${cx} ${cy})${rot?' rotate(-90)':''}" font-size="${fs.toFixed(2)}" text-anchor="middle">${r.L.map((l,i)=>`<tspan x="0" y="${((i-(r.L.length-1)/2)*1.15*fs+.35*fs).toFixed(2)}">${l}</tspan>`).join('')}</text>`;}
  for(const k of doors(f))if(k.r.c!='l'&&k.r.c!='m'){const {x,y,g}=k,q=k.s;s+=`<path d="${k.v?`M${x} ${y}h${q*g}A${g} ${g} 0 0 ${q>0?1:0} ${x} ${y+g}`:`M${x} ${y}v${q*g}A${g} ${g} 0 0 ${q<0?1:0} ${x+g} ${y}`}" fill="none" stroke="#14213d" stroke-width=".06"/>`}
- const x0=f.ana||0,gi=f.r.find(r=>r.n=='Giriş holü');
- lab+=`<text x="${(x0+W)/2}" y="${D+C/2+.35}" font-size="1" text-anchor="middle" fill="#53607a">Koridor</text>`;
+ const gi=f.r.find(r=>r.n=='Giriş holü');
+ for(const x of f.kor||[W/2])lab+=`<text x="${x}" y="${D+C/2+.35}" font-size="1" text-anchor="middle" fill="#53607a">Koridor</text>`;
+ if(f.giris)lab+=`<path d="M-2.4 ${D+C/2}h2.9m-1 -.9l1 .9l-1 .9" fill="none" stroke="#d9202e" stroke-width=".4"/><text transform="translate(-2.9 ${D+C/2}) rotate(-90)" font-size="1.15" font-weight="800" text-anchor="middle" fill="#d9202e">Anasınıfı girişi</text>`;
  if(f.cikis){const [x,g]=f.cikis;s+=`<path d="M${x} 0v${g}A${g} ${g} 0 0 0 ${x+g} 0" fill="none" stroke="#14213d" stroke-width=".06"/>`;lab+=`<path d="M${x+g/2} -.4v-2m-.8 .8l.8 -.8l.8 .8" fill="none" stroke="#d9202e" stroke-width=".35"/><text x="${x+g+.8}" y="-1" font-size="1.2" font-weight="800" fill="#d9202e">Dışarı çıkış</text>`}
- if(gi)lab+=`<path d="M${gi.x+1.5} ${H}h${gi.w-3}" stroke="#d9202e" stroke-width=".5"/><path d="M${gi.x+3} ${H+2.2}v-3.2m-1 1.1l1 -1.1l1 1.1" fill="none" stroke="#d9202e" stroke-width=".45"/><text x="${gi.x+4.6}" y="${H+1.9}" font-size="1.5" font-weight="800" fill="#d9202e">ANA GİRİŞ</text><rect x="${gi.x+gi.w-.75}" y="${H-4.4}" width=".6" height="2" fill="#f0b81e" stroke="#14213d" stroke-width=".08"/><text font-size=".68" text-anchor="end"><tspan x="${gi.x+gi.w-.95}" y="${H-3.6}">Elektrik</tspan><tspan x="${gi.x+gi.w-.95}" y="${H-2.8}">panosu</tspan></text>`;
- return `<svg viewBox="-1 ${f.cikis?-3:-1} ${W+2} ${H+3.4}" role="img" aria-label="${f.ad} planı" font-family="Overpass,'Segoe UI',sans-serif" font-weight="600" fill="#14213d"><rect width="${W}" height="${H}" fill="#f7f0e0"/>${s}<path d="${walls(f).map(w=>`M${w[0]} ${w[1]}L${w[2]} ${w[3]}`).join('')}" stroke="#14213d" stroke-width=".28" stroke-linecap="square" fill="none"/>${pencere(f).map(p=>`<path d="M${p[0]} ${p[1]}v${p[2]}" stroke="#7cc4f0" stroke-width=".2"/>`).join('')}${lab}<rect id="mark" fill="none" stroke="#d9202e" stroke-width=".5" visibility="hidden"/></svg>`}
+ if(gi)lab+=`<path d="M${gi.x+1.5} ${H}h${gi.w-3}" stroke="#d9202e" stroke-width=".5"/><path d="M${gi.x+3} ${H+2.2}v-3.2m-1 1.1l1 -1.1l1 1.1" fill="none" stroke="#d9202e" stroke-width=".45"/><text x="${gi.x+4.6}" y="${H+1.9}" font-size="1.5" font-weight="800" fill="#d9202e">ANA GİRİŞ</text><rect x="${gi.x+gi.w-.75}" y="${H-1.75}" width=".6" height="1.5" fill="#f0b81e" stroke="#14213d" stroke-width=".08"/><text font-size=".62" text-anchor="end"><tspan x="${gi.x+gi.w-.3}" y="${H-3.05}">Elektrik</tspan><tspan x="${gi.x+gi.w-.3}" y="${H-2.35}">panosu</tspan></text>`;
+ return `<svg viewBox="${f.giris?-4.4:-1} ${f.cikis?-3:-1} ${W+(f.giris?5.4:2)} ${H+3.4}" role="img" aria-label="${f.ad} planı" font-family="Overpass,'Segoe UI',sans-serif" font-weight="600" fill="#14213d"><rect width="${W}" height="${H}" fill="#f7f0e0"/>${s}<path d="${walls(f).map(w=>`M${w[0]} ${w[1]}L${w[2]} ${w[3]}`).join('')}" stroke="#14213d" stroke-width=".28" stroke-linecap="square" fill="none"/>${pencere(f).map(p=>`<path d="M${p[0]} ${p[1]}v${p[2]}" stroke="#7cc4f0" stroke-width=".2"/>`).join('')}${lab}<rect id="mark" fill="none" stroke="#d9202e" stroke-width=".5" visibility="hidden"/></svg>`}
 
 const $=i=>document.getElementById(i);
 // Notlar: {f kat id, o oda, x, y, t yazı}. benim: bu cihazda yazılanlar, gelen: bağlantıyla (#not=...) gelenler
@@ -1240,7 +1257,7 @@ function ciz(){try{localStorage.setItem(KEY,JSON.stringify(benim))}catch{}
  if(benim.length)$('wa').href='https://wa.me/?text='+encodeURIComponent(mesaj())}
 const formAc=a=>{$('form').hidden=!a;$('ac').setAttribute('aria-expanded',a);$('ac').textContent=a?'Vazgeç':'Yanlışı bildir'};
 $('ac').onclick=()=>{formAc($('form').hidden);durum('')};
-$('oda').onchange=e=>{if(!e.target.value){secim=null;return}const [i,k]=e.target.value.split('|');const f=F[+i];if(k=='k')sec2(+i,{r:null,o:'Koridor',x:(f.ana||0)+(W-(f.ana||0))*.75,y:D+C/2+1});else{const q=f.r[+k];sec2(+i,{r:q,o:name(q),x:q.x+q.w/2,y:q.y+q.h/2})}};
+$('oda').onchange=e=>{if(!e.target.value){secim=null;return}const [i,k]=e.target.value.split('|');const f=F[+i];if(k=='k')sec2(+i,{r:null,o:'Koridor',x:W*.75,y:D+C/2+1});else{const q=f.r[+k];sec2(+i,{r:q,o:name(q),x:q.x+q.w/2,y:q.y+q.h/2})}};
 $('form').onsubmit=e=>{e.preventDefault();const t=$('yazi').value.trim();if(!secim)return durum('Önce planda bir yere dokunun ya da listeden seçin.');if(!t)return durum('Doğrusunun ne olduğunu yazın.');
  if(benim.length>=30)return durum('En çok 30 not eklenebilir. Önce bunları gönderin.');
  benim.push({...secim,t});$('yazi').value='';$('oda').value='';secim=null;ciz();show(cur,null,'one');formAc(false);durum('Not eklendi. Göndermek için WhatsApp düğmesine basın.')};
@@ -1283,11 +1300,12 @@ addEventListener('hashchange',fromHash);fromHash();
   for(const k of doors(f)){const m=/^\d\//.test(k.r.n)?yesil:k.r.n.startsWith('Elektrik')?sari:koyu;k.v?cube(g,m,k.x-.07,.1,k.y,.14,wh-.1,k.g):cube(g,m,k.x,.1,k.y-.07,k.g,wh-.1,.14)}
   for(const p of pencere(f))cube(g,cam3,p[0]-.16,.45,p[1],.32,.7,p[2]);
   if(f.cikis){const [x,w]=f.cikis;cube(g,red,x,.1,-.07,w,wh-.1,.14);cube(g,red,x+w/2-.2,.12,-1.9,.4,.12,1.6);const ok=new THREE.Mesh(new THREE.ConeGeometry(.7,1.1,3),red);ok.rotation.x=-Math.PI/2;ok.position.set(x+w/2-W/2,.25,-2.3-H/2);g.add(ok);label(g,['Dışarı çıkış'],x+w+4.2,-1.5,0,0,1.3,false,.05)}
-  if(f.ana){label(g,['ANA GİRİŞ'],33,H+3.4,0,0,1.7,false,.05);
+  if(f.giris){cube(g,red,-2.6,.12,D+C/2-.2,1.6,.12,.4);const o2=new THREE.Mesh(new THREE.ConeGeometry(.7,1.1,3),red);o2.rotation.set(0,0,-Math.PI/2);o2.position.set(-.5-W/2,.25,D+C/2-H/2);g.add(o2);label(g,['Anasınıfı girişi'],-3.6,D+C/2,0,0,1.2,true,.05);
+   label(g,['ANA GİRİŞ'],33,H+3.4,0,0,1.7,false,.05);
    cube(g,red,31.2,0,H-.25,.35,2.6,.5);cube(g,red,34.45,0,H-.25,.35,2.6,.5);cube(g,red,31.2,2.6,H-.25,3.6,.35,.5);
    cube(g,red,32.8,.12,H+.6,.4,.12,1.6);const ok=new THREE.Mesh(new THREE.ConeGeometry(.7,1.1,3),red);ok.rotation.x=-Math.PI/2;ok.position.set(33-W/2,.25,H+.3-H/2);g.add(ok);
-   cube(g,sari,35.3,.1,H-4.4,.5,1.5,2);label(g,['Elektrik','panosu'],33.8,H-3.4,0,0,.7,false);}
-  label(g,[f.ad],-1.5,H/2,0,0,2.4,false,0,true);g.children[g.children.length-1].userData.tag=1;
+   cube(g,sari,35.3,.1,H-1.75,.5,1.5,1.5);label(g,['Elektrik','panosu'],34.4,H-2.7,0,0,.62,false);}
+  label(g,[f.ad],f.giris?-5:-1.5,H/2,0,0,2.4,false,0,true);g.children[g.children.length-1].userData.tag=1;
   S.add(g);return g});
  const mark=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:'#d9202e',transparent:true,opacity:.35}));S.add(mark);
  const render=()=>R.render(S,cam);let req=0;const soon=()=>{if(!req)req=requestAnimationFrame(()=>{req=0;render()})};
