@@ -37,7 +37,7 @@ header button[aria-pressed=true]{background:#fff;color:#17408b;border-color:#fff
 @media(max-width:600px){header button,.top button{padding-inline:12px}}
 @media print{@page{size:A4 landscape;margin:10mm}header,main{display:none}body{background:#fff;color:#14213d}
 #print{display:block}#print section{height:188mm;break-after:page;display:flex;flex-direction:column;justify-content:center;gap:8mm;text-align:center}#print section:last-child{break-after:auto}
-#print h2{font-size:24pt}#print p{margin:4px 0 0;font-size:13pt}#print svg{width:100%;height:auto}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+#print h2{font-size:24pt}#print p{margin:4px 0 0;font-size:13pt}#print svg{width:100%;height:auto}#print img{display:block;margin:0 auto;max-width:240mm;max-height:160mm}#print section:has(img){gap:3mm}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style></head><body>
 <header>
 <h1>Mehmet Akif Ersoy İlkokulu ve Ortaokulu</h1><p>Kat planları, Büyükçekmece / İstanbul</p>
@@ -1250,5 +1250,11 @@ addEventListener('hashchange',fromHash);fromHash();
  const zoom=k=>{cam.position.sub(ctl.target).multiplyScalar(k).add(ctl.target);ctl.update();soon()};$('in').onclick=()=>zoom(.8);$('out').onclick=()=>zoom(1.25);
  const ro=new ResizeObserver(()=>{const w=box.clientWidth,h=box.clientHeight;if(!w)return;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();home();render()});ro.observe(box);
  place();
+ // #pdf ile açılınca baskı sayfalarına 3B görüntüler eklenir (PDF üretimi için)
+ if(location.hash=='#pdf'){const say=[...document.querySelectorAll('#print section')];ro.disconnect();S.background=new THREE.Color('#ffffff');R.setPixelRatio(1);
+  const cek=(w,h)=>{R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();place();home();render();const i=new Image();i.src=R.domElement.toDataURL('image/jpeg',.92);return i};
+  F.forEach((f,i)=>{show(i,null,'one');const m=cek(2200,690);m.alt=f.ad+' 3 boyutlu görünüm';say[i].append(m)});
+  show(1,null,'all');const x=document.createElement('section');x.innerHTML='<div><h2>Mehmet Akif Ersoy İlkokulu ve Ortaokulu</h2><p>Tüm bina, 3 boyutlu görünüm</p></div>';const m=cek(2200,1300);m.alt='Tüm bina';x.append(m);$('print').append(x);
+  await Promise.all([...document.querySelectorAll('#print img')].map(i=>i.decode().catch(()=>{})))}
 }catch(e){console.error(e);$('three').textContent='3B model açılamadı. İnternet bağlantısını ya da tarayıcının WebGL desteğini kontrol edin.'}})()
 }</script></body></html>
