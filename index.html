@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
 <title>Okul kat planları</title>
-<meta name="claude:search" content="Mehmet Akif Ersoy İlkokulu ve Ortaokulu için beş katın kat planı. Kat seçilir, aynı kat döndürülebilen 3B model ya da 2B çizim olarak görünür; sınıf ya da oda adıyla arama yapılır. Renkli odalı mimari plan, bina haritası, school floor plan, building map.">
+<meta name="claude:search" content="Mehmet Akif Ersoy İlkokulu ve Ortaokulu için beş katın kat planı. Kat seçilir, aynı kat döndürülebilen 3B model ya da 2B çizim olarak görünür; sınıf ya da oda adıyla arama yapılır; yanlış yerler not olarak işaretlenip WhatsApp ile gönderilir. Renkli odalı mimari plan, bina haritası, school floor plan, building map.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
@@ -24,7 +24,12 @@ header button[aria-pressed=true]{background:#fff;color:#17408b;border-color:#fff
 :focus-visible{outline:3px solid #f5b700;outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .top{justify-content:space-between;margin-bottom:12px}
-[hidden]{display:none!important}.alt{margin-top:12px}#floors button{flex:0 1 auto}
+[hidden]{display:none!important}
+#notlar{border-top:2px solid var(--ink);margin-top:20px;padding-top:16px}h3{font-size:18px;margin:14px 0 6px}
+form{display:grid;gap:8px;max-width:620px}label{font-weight:600}
+select,textarea{font:16px/1.4 Overpass,"Segoe UI",sans-serif;width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink)}
+.ana{display:inline-flex;align-items:center;min-height:44px;padding:4px 18px;border:0;border-radius:6px;background:#c81e2b;color:#fff;font-weight:600;text-decoration:none;justify-self:start}
+ol{padding-left:24px;margin:0 0 12px}li{margin:8px 0;overflow-wrap:anywhere}li button{min-height:44px;margin-left:8px}.alt{margin-top:12px}#floors button{flex:0 1 auto}
 #q{padding:4px 14px;border:0;background:#fff;color:#14213d;width:min(260px,100%)}
 #res{margin-top:10px}#res:empty{display:none}
 .scroll{overflow-x:auto}
@@ -55,6 +60,19 @@ header button[aria-pressed=true]{background:#fff;color:#17408b;border-color:#fff
 <section id="g2" hidden>
 <div class="scroll paper" id="plan" tabindex="0" aria-label="2 boyutlu kat planı"></div>
 <p class="hint">Yana kaydırarak planın tamamını görebilirsiniz.</p>
+</section>
+<section id="notlar" aria-label="Düzeltme notları">
+<div class="row top"><h2>Yanlış bir yer mi var?</h2><button id="ac" aria-expanded="false" aria-controls="form">Yanlışı bildir</button></div>
+<div id="gelenler" hidden><h3>Size gönderilen notlar</h3><ol id="gliste"></ol><button id="gkopya">Notları kopyala</button></div>
+<form id="form" hidden>
+<label for="oda">Neresi? Planda dokunun ya da listeden seçin.</label><select id="oda"></select>
+<label for="yazi">Doğrusu ne olmalı?</label><textarea id="yazi" rows="3" maxlength="300" placeholder="Örnek: Burası 5/B değil, 5/C" required></textarea>
+<p class="hint">Öğrenci adı ya da kişisel bilgi yazmayın.</p>
+<button class="ana">Notu ekle</button></form>
+<div id="benim" hidden><h3>Notlarınız</h3><ol id="liste"></ol>
+<div class="row"><a class="ana" id="wa" target="_blank" rel="noopener">WhatsApp ile gönder</a><button id="kopya">Kopyala</button></div>
+<p class="hint">Notlar siz gönderene kadar yalnızca bu cihazda durur.</p></div>
+<p id="durum" role="status"></p>
 </section>
 <p class="hint">Oda sıraları el çizimlerine, 2. kat merdiven karşısı fotoğraflara göredir. Ölçü alınmadığı için oda genişlikleri tahminidir.</p>
 </main>
@@ -1177,15 +1195,27 @@ function svg(f){let s='',lab='';
  if(gi)lab+=`<path d="M${gi.x+1.5} ${H}h${gi.w-3}" stroke="#d9202e" stroke-width=".5"/><path d="M${gi.x+3} ${H+2.2}v-3.2m-1 1.1l1 -1.1l1 1.1" fill="none" stroke="#d9202e" stroke-width=".45"/><text x="${gi.x+4.6}" y="${H+1.9}" font-size="1.5" font-weight="800" fill="#d9202e">ANA GİRİŞ</text><rect x="${gi.x+gi.w-.75}" y="${H-4.4}" width=".6" height="2" fill="#f0b81e" stroke="#14213d" stroke-width=".08"/><text font-size=".68" text-anchor="end"><tspan x="${gi.x+gi.w-.95}" y="${H-3.6}">Elektrik</tspan><tspan x="${gi.x+gi.w-.95}" y="${H-2.8}">panosu</tspan></text>`;
  return `<svg viewBox="-1 -1 ${W+2} ${H+3.4}" role="img" aria-label="${f.ad} planı" font-family="Overpass,'Segoe UI',sans-serif" font-weight="600" fill="#14213d"><rect width="${W}" height="${H}" fill="#f7f0e0"/>${s}<path d="${walls(f).map(w=>`M${w[0]} ${w[1]}L${w[2]} ${w[3]}`).join('')}" stroke="#14213d" stroke-width=".28" stroke-linecap="square" fill="none"/>${pencere(f).map(p=>`<path d="M${p[0]} ${p[1]}v${p[2]}" stroke="#7cc4f0" stroke-width=".2"/>`).join('')}${lab}<rect id="mark" fill="none" stroke="#d9202e" stroke-width=".5" visibility="hidden"/></svg>`}
 
-const $=i=>document.getElementById(i);let cur=1,mode='one',hit=null,draw3=()=>{},home3=()=>{};
+const $=i=>document.getElementById(i);
+// Notlar: {f kat id, o oda, x, y, t yazı}. benim: bu cihazda yazılanlar, gelen: bağlantıyla (#not=...) gelenler
+const ADRES='https://elnidal.github.io/okul-kat-plani/',KEY='okul-notlar';let benim=[],gelen=[],secim=null;
+const temiz=a=>(Array.isArray(a)?a:[]).filter(n=>n&&F.some(f=>f.id==n.f)&&isFinite(n.x)&&isFinite(n.y)&&n.t).slice(0,30).map(n=>({f:n.f,o:String(n.o).slice(0,60),x:Math.min(W,Math.max(0,+n.x)),y:Math.min(H,Math.max(0,+n.y)),t:String(n.t).slice(0,300)}));
+try{benim=temiz(JSON.parse(localStorage.getItem(KEY)))}catch{}
+const paketle=a=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(a.map(n=>[n.f,n.o,+n.x.toFixed(1),+n.y.toFixed(1),n.t]))))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const coz=h=>temiz(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))).map(([f,o,x,y,t])=>({f,o,x,y,t})));
+const katNo=n=>F.findIndex(f=>f.id==n.f),notlar=()=>[...gelen,...benim];let cur=1,mode='one',hit=null,draw3=()=>{},home3=()=>{};
 $('print').innerHTML=F.map(f=>`<section><div><h2>Mehmet Akif Ersoy İlkokulu ve Ortaokulu</h2><p>${f.ad} planı</p></div>${svg(f).replace('id="mark"','')}</section>`).join('');
 const kb=F.map((f,i)=>`<button data-i="${i}">${f.ad}</button>`).join('');$('floors').innerHTML='<button data-i="-1">Tüm bina</button>'+kb;let gor='3';
-function show(i,r,m='one'){const deg=m!=mode;cur=i;mode=m;hit=r||null;const f=F[i];$('t2').textContent=m=='all'?'Tüm bina':f.ad+' planı';if(m=='all')gor='3';$('g3').hidden=gor!='3';$('g2').hidden=gor!='2';document.querySelectorAll('#gor button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==gor));$('plan').innerHTML=svg(f);
+// Koordinattaki oda; adsız parça (birleşik oda) ana odasına, boşluk koridora bağlanır
+function odaBul(f,x,y){if(x<0||x>W||y<0||y>H)return null;let q=f.r.find(r=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h);
+ if(q&&!q.n)q=f.r.find(r=>r.hb&&x>=r.hb[0]&&x<=r.hb[0]+r.hb[1]);return{r:q||null,o:q?name(q):'Koridor',x:q?q.x+q.w/2:x,y:q?q.y+q.h/2:y}}
+function sec2(i,b){if(!b)return;secim={f:F[i].id,o:b.o,x:b.x,y:b.y};$('oda').value=i+'|'+(b.r?F[i].r.indexOf(b.r):'k');show(i,b.r,'one')}
+function igne(f){const g=notlar().map((n,k)=>n.f==f.id?`<g><circle cx="${n.x}" cy="${n.y-1.9}" r="1" fill="#d9202e" stroke="#fff" stroke-width=".18"/><text x="${n.x}" y="${n.y-1.5}" font-size="1.1" font-weight="800" text-anchor="middle" fill="#fff">${k+1}</text></g>`:'').join('');$('plan').firstElementChild.insertAdjacentHTML('beforeend',g)}
+function show(i,r,m='one'){const deg=m!=mode;cur=i;mode=m;hit=r||null;const f=F[i];$('t2').textContent=m=='all'?'Tüm bina':f.ad+' planı';if(m=='all')gor='3';$('g3').hidden=gor!='3';$('g2').hidden=gor!='2';document.querySelectorAll('#gor button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==gor));$('plan').innerHTML=svg(f);igne(f);
  if(hit){const m=$('mark');for(const [a,v] of [['x',(hit.hb||[hit.x])[0]],['y',hit.hb?D+C:hit.y],['width',hit.hb?hit.hb[1]:hit.w],['height',hit.hb?D:hit.h],['visibility','visible']])m.setAttribute(a,v);
   const p=$('plan');p.scrollLeft=(hit.x+hit.w/2)/W*p.scrollWidth-p.clientWidth/2}
  document.querySelectorAll('#floors button').forEach(b=>b.setAttribute('aria-pressed',mode=='all'?b.dataset.i<0:b.dataset.i==i));
  draw3();if(deg)home3()}
-const sec=(i,m)=>{show(i,null,m);try{history.replaceState(null,'','#'+F[i].id)}catch{}};
+const sec=(i,m)=>{show(i,null,m);if(!location.hash.startsWith('#not='))try{history.replaceState(null,'','#'+F[i].id)}catch{}};
 $('gor').onclick=e=>{const b=e.target.closest('button');if(b){gor=b.dataset.g;show(cur,hit,gor=='2'?'one':mode)}};
 $('floors').onclick=e=>{const b=e.target.closest('button');if(b)+b.dataset.i<0?sec(cur,'all'):sec(+b.dataset.i,'one')};
 const norm=s=>s.toLocaleLowerCase('tr').replace(/[^a-zçğıöşü0-9]/g,'');let found=[];
@@ -1193,7 +1223,27 @@ $('q').oninput=()=>{const q=norm($('q').value);found=[];if(q)F.forEach((f,i)=>f.
  $('res').innerHTML=!q?'':found.length?found.slice(0,12).map(([i,r],k)=>`<button data-k="${k}">${name(r)}, ${F[i].ad}</button>`).join(''):'Bu adla bir oda yok.';
  if(found.length==1)show(...found[0])};
 $('res').onclick=e=>{const b=e.target.closest('button');if(b)show(...found[+b.dataset.k])};
-const fromHash=()=>{const i=F.findIndex(f=>'#'+f.id==location.hash);show(i<0?1:i)};
+// Not formu
+const durum=t=>{$('durum').textContent=t};
+$('oda').innerHTML='<option value="">Seçin</option>'+F.map((f,i)=>`<optgroup label="${f.ad}">${f.r.map((r,k)=>r.n?`<option value="${i}|${k}">${name(r)}</option>`:'').join('')}<option value="${i}|k">Koridor</option></optgroup>`).join('');
+const metin=a=>a.map((n,k)=>`${k+1}) ${F[katNo(n)].ad}, ${n.o}: ${n.t}`).join('\n');
+const mesaj=()=>'Okul kat planı için düzeltme notları:\n'+metin(benim)+'\n\nNotları planda görmek için: '+ADRES+'#not='+paketle(benim);
+function ciz(){try{localStorage.setItem(KEY,JSON.stringify(benim))}catch{}
+ const yaz=(ol,a,bas,sil)=>{ol.textContent='';ol.start=bas;a.forEach((n,k)=>{const li=document.createElement('li'),b=document.createElement('strong');b.textContent=F[katNo(n)].ad+', '+n.o+': ';li.append(b,n.t);
+  for(const [t,fn] of [['Göster',()=>{const i=katNo(n),q=odaBul(F[i],n.x,n.y);show(i,q&&q.r,'one');$('t2').scrollIntoView({block:'start'})}],...(sil?[['Sil',()=>{benim.splice(k,1);ciz();show(cur,hit,mode)}]]:[])]){const d=document.createElement('button');d.type='button';d.textContent=t;d.onclick=fn;li.append(d)}ol.append(li)})};
+ yaz($('gliste'),gelen,1);yaz($('liste'),benim,gelen.length+1,true);$('gelenler').hidden=!gelen.length;$('benim').hidden=!benim.length;
+ if(benim.length)$('wa').href='https://wa.me/?text='+encodeURIComponent(mesaj())}
+const formAc=a=>{$('form').hidden=!a;$('ac').setAttribute('aria-expanded',a);$('ac').textContent=a?'Vazgeç':'Yanlışı bildir'};
+$('ac').onclick=()=>{formAc($('form').hidden);durum('')};
+$('oda').onchange=e=>{if(!e.target.value){secim=null;return}const [i,k]=e.target.value.split('|');const f=F[+i];if(k=='k')sec2(+i,{r:null,o:'Koridor',x:(f.ana||0)+(W-(f.ana||0))*.75,y:D+C/2+1});else{const q=f.r[+k];sec2(+i,{r:q,o:name(q),x:q.x+q.w/2,y:q.y+q.h/2})}};
+$('form').onsubmit=e=>{e.preventDefault();const t=$('yazi').value.trim();if(!secim)return durum('Önce planda bir yere dokunun ya da listeden seçin.');if(!t)return durum('Doğrusunun ne olduğunu yazın.');
+ if(benim.length>=30)return durum('En çok 30 not eklenebilir. Önce bunları gönderin.');
+ benim.push({...secim,t});$('yazi').value='';$('oda').value='';secim=null;ciz();show(cur,null,'one');formAc(false);durum('Not eklendi. Göndermek için WhatsApp düğmesine basın.')};
+const kopyala=t=>navigator.clipboard.writeText(t).then(()=>durum('Kopyalandı.'),()=>durum('Kopyalanamadı. WhatsApp düğmesini kullanın.'));
+$('kopya').onclick=()=>kopyala(mesaj());$('gkopya').onclick=()=>kopyala(metin(gelen));
+$('plan').onclick=e=>{const g=$('plan').firstElementChild;if($('form').hidden)return;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(g.getScreenCTM().inverse());sec2(cur,odaBul(F[cur],p.x,p.y))};
+const fromHash=()=>{if(location.hash.startsWith('#not=')){try{gelen=coz(location.hash.slice(5))}catch{gelen=[]}ciz();
+ if(gelen.length){const n=gelen[0],i=katNo(n),q=odaBul(F[i],n.x,n.y);show(i,q&&q.r);return}durum('Bağlantıdaki notlar okunamadı. Gönderenden bağlantıyı yeniden isteyin.')}else ciz();const i=F.findIndex(f=>'#'+f.id==location.hash);show(i<0?1:i)};
 addEventListener('hashchange',fromHash);fromHash();
 
 // 3B
@@ -1240,14 +1290,16 @@ addEventListener('hashchange',fromHash);fromHash();
   const dist=Math.max(w/2/(t*a),h/2/t)+(all?16:5);ctl.target.set(all?-3:0,0,all?0:1);
   const e=top?1.5698:all?.62:1.12,s=all&&!top?.42:0;
   cam.position.set(ctl.target.x+Math.sin(s)*Math.cos(e)*dist,Math.sin(e)*dist,ctl.target.z+Math.cos(s)*Math.cos(e)*dist);ctl.update();soon()}
- const place=()=>{sun.castShadow=mode=='one';groups.forEach((g,i)=>{g.visible=mode=='all'||i==cur;g.position.y=mode=='all'?(i-2)*13:0;g.children.forEach(c=>{if(c.userData.tag)c.visible=mode=='all';if(c.userData.lab)c.material.depthTest=mode=='all'})});
+ const pin=new THREE.Group();S.add(pin);
+ const place=()=>{pin.clear();notlar().forEach((n,k)=>{const i=katNo(n);if(mode!='all'&&i!=cur)return;const y=mode=='all'?(i-2)*13:0,b=new THREE.Mesh(new THREE.SphereGeometry(.85,20,14),red),c=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,3),red);b.position.set(n.x-W/2,y+3.6,n.y-H/2);c.position.set(n.x-W/2,y+1.7,n.y-H/2);pin.add(b,c)});sun.castShadow=mode=='one';groups.forEach((g,i)=>{g.visible=mode=='all'||i==cur;g.position.y=mode=='all'?(i-2)*13:0;g.children.forEach(c=>{if(c.userData.tag)c.visible=mode=='all';if(c.userData.lab)c.material.depthTest=mode=='all'})});
   mark.visible=!!hit;if(hit){const q=hit.hb?{x:hit.hb[0],w:hit.hb[1],y:D+C,h:D}:hit;mark.scale.set(q.w,2.4,q.h);mark.position.set(q.x+q.w/2-W/2,groups[cur].position.y+1.3,q.y+q.h/2-H/2)}soon()};
  draw3=place;
  home3=home;
  // Tüm bina görünümünde kata dokununca o kat açılır
  let px=0,py=0;R.domElement.addEventListener('pointerdown',e=>{px=e.clientX;py=e.clientY});
- addEventListener('pointerup',e=>{if(mode!='all'||e.target!=R.domElement||Math.hypot(e.clientX-px,e.clientY-py)>6)return;
+ addEventListener('pointerup',e=>{if((mode!='all'&&$('form').hidden)||e.target!=R.domElement||Math.hypot(e.clientX-px,e.clientY-py)>6)return;
   const b=R.domElement.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},cam);
+  if(mode=='one'){const p=rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-.2),new THREE.Vector3());if(p)sec2(cur,odaBul(F[cur],p.x+W/2,p.z+H/2));return}
   const h=rc.intersectObjects(groups,true)[0];if(h)sec(groups.findIndex(g=>g.children.includes(h.object)),'one')});
  $('up').onclick=()=>home(true);
  const cevir=a=>{cam.position.sub(ctl.target).applyAxisAngle(new THREE.Vector3(0,1,0),a).add(ctl.target);ctl.update();soon()};$('sola').onclick=()=>cevir(-.4);$('saga').onclick=()=>cevir(.4);
