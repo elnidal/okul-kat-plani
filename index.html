@@ -1297,12 +1297,13 @@ addEventListener('hashchange',fromHash);fromHash();
  const mat=c=>new THREE.MeshLambertMaterial({color:c}),M={};for(const k in COL)M[k]=mat(COL[k]);
  const wm=mat('#ffffff'),slab=mat('#8794ad'),step=mat('#d9695e'),lift=mat('#8f78c9'),desk=mat('#b98a55'),cor=mat('#ecdcb8'),yesil=mat('#86a51c'),sari=mat('#f0b81e'),koyu=mat('#4a515c'),cam3=mat('#7cc4f0'),red=mat('#d9202e');
  M.h=cor;const cube=(g,m,x,y,z,w,h,d)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x+w/2-W/2,y+h/2,z+d/2-H/2);b.castShadow=b.receiveShadow=true;g.add(b);return b};
+ const yazilar=[];
  function label(g,L,x,z,w,d,fs,rot,y=.32,right){const c=document.createElement('canvas'),k=64,t=c.getContext('2d'),font=`800 ${fs*k}px Overpass,"Segoe UI",sans-serif`;t.font=font;
   c.width=Math.ceil(Math.max(...L.map(l=>t.measureText(l).width))+12);c.height=Math.ceil(L.length*fs*k*1.2+8);
   t.font=font;t.fillStyle='#14213d';t.textAlign='center';t.textBaseline='middle';L.forEach((l,i)=>t.fillText(l,c.width/2,c.height/2+(i-(L.length-1)/2)*fs*k*1.15));
   const tx=new THREE.CanvasTexture(c);tx.anisotropy=8;tx.minFilter=THREE.LinearFilter;
   const p=new THREE.Mesh(new THREE.PlaneGeometry(c.width/k,c.height/k),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));
-  p.rotation.set(-Math.PI/2,0,rot?Math.PI/2:0);p.position.set(x-W/2-(right?p.geometry.parameters.width/2:0),y,z-H/2);p.renderOrder=2;p.userData.lab=1;g.add(p)}
+  p.rotation.set(-Math.PI/2,0,rot?Math.PI/2:0);p.position.set(x-W/2-(right?p.geometry.parameters.width/2:0),y,z-H/2);p.renderOrder=2;p.userData.lab=1;p.userData.z=rot?Math.PI/2:0;yazilar.push(p);g.add(p)}
  const wh=1.25;
  const groups=F.map(f=>{const g=new THREE.Group();cube(g,slab,-.3,-.5,-.3,W+.6,.5,H+.6);cube(g,cor,0,0,0,W,.1,H);
   for(const r of f.r){r.mesh=cube(g,M[r.c],r.x,.1,r.y,r.w,.12,r.h);r.mesh.castShadow=false;
@@ -1324,11 +1325,14 @@ addEventListener('hashchange',fromHash);fromHash();
   S.add(g);return g});
  const mark=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:'#d9202e',transparent:true,opacity:.35}));S.add(mark);
  const render=()=>R.render(S,cam);let req=0;const soon=()=>{if(!req)req=requestAnimationFrame(()=>{req=0;render()})};
- ctl.addEventListener('change',soon);
+ // Yazı bakana göre baş aşağı kalınca 180 derece döner; sınırda titremesin diye küçük bir pay var
+ function yon(sifir){const dx=ctl.target.x-cam.position.x,dz=ctl.target.z-cam.position.z,n=Math.hypot(dx,dz)||1;
+  for(const p of yazilar){const u=p.userData,d=-(u.z?dx:dz)/n;if(sifir)u.ters=0;if(d<-.1)u.ters=1;else if(d>.1)u.ters=0;p.rotation.z=u.z+(u.ters?Math.PI:0)}}
+ ctl.addEventListener('change',()=>{yon();soon()});
  function home(top){const all=mode=='all',a=cam.aspect,t=Math.tan(cam.fov*Math.PI/360),w=all?90:78,h=all?80:26;
   const dist=Math.max(w/2/(t*a),h/2/t)+(all?16:5);ctl.target.set(all?-3:0,0,all?0:1);
   const e=top?1.5698:all?.62:1.12,s=all&&!top?.42:0;
-  cam.position.set(ctl.target.x+Math.sin(s)*Math.cos(e)*dist,Math.sin(e)*dist,ctl.target.z+Math.cos(s)*Math.cos(e)*dist);ctl.update();soon()}
+  cam.position.set(ctl.target.x+Math.sin(s)*Math.cos(e)*dist,Math.sin(e)*dist,ctl.target.z+Math.cos(s)*Math.cos(e)*dist);ctl.update();yon(true);soon()}
  const pin=new THREE.Group();S.add(pin);
  const place=()=>{pin.clear();notlar().forEach((n,k)=>{const i=katNo(n);if(mode!='all'&&i!=cur)return;const y=mode=='all'?(i-2)*13:0,b=new THREE.Mesh(new THREE.SphereGeometry(.85,20,14),red),c=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,3),red);b.position.set(n.x-W/2,y+3.6,n.y-H/2);c.position.set(n.x-W/2,y+1.7,n.y-H/2);pin.add(b,c)});sun.castShadow=mode=='one';groups.forEach((g,i)=>{g.visible=mode=='all'||i==cur;g.position.y=mode=='all'?(i-2)*13:0;g.children.forEach(c=>{if(c.userData.tag)c.visible=mode=='all';if(c.userData.lab)c.material.depthTest=mode=='all'})});
   mark.visible=!!hit;if(hit){const q=hit;mark.scale.set(q.w,2.4,q.h);mark.position.set(q.x+q.w/2-W/2,groups[cur].position.y+1.3,q.y+q.h/2-H/2)}soon()};
