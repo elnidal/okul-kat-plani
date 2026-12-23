@@ -29,6 +29,7 @@ header button[aria-pressed=true]{background:#fff;color:#17408b;border-color:#fff
 form{display:grid;gap:8px;max-width:620px}label{font-weight:600}
 select,textarea{font:16px/1.4 Overpass,"Segoe UI",sans-serif;width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink)}
 .ana{display:inline-flex;align-items:center;min-height:44px;padding:4px 18px;border:0;border-radius:6px;background:#c81e2b;color:#fff;font-weight:600;text-decoration:none;justify-self:start}
+.dugme{display:inline-flex;align-items:center;min-height:44px;padding:4px 16px;border:1px solid var(--line);border-radius:6px;color:inherit;font-weight:600;line-height:1;text-decoration:none}
 ol{padding-left:24px;margin:0 0 12px}li{margin:8px 0;overflow-wrap:anywhere}li button{min-height:44px;margin-left:8px}.alt{margin-top:12px}#floors button{flex:0 1 auto}
 #q{padding:4px 14px;border:0;background:#fff;color:#14213d;width:min(260px,100%)}
 #res{margin-top:10px}#res:empty{display:none}
@@ -39,7 +40,7 @@ ol{padding-left:24px;margin:0 0 12px}li{margin:8px 0;overflow-wrap:anywhere}li b
 #three{height:clamp(340px,50vw,640px);max-height:max(340px,64vh);background:#dfe7f3;border-radius:6px;overflow:hidden;color:#14213d;display:grid;place-items:center;touch-action:none}
 #three canvas{display:block;cursor:grab}
 #print{display:none}
-@media(max-width:600px){header button,.top button{padding-inline:12px}}
+@media(max-width:600px){header button,.top button,.dugme{padding-inline:12px}}
 @media print{@page{size:A4 landscape;margin:10mm}header,main{display:none}body{background:#fff;color:#14213d}
 #print{display:block}#print section{height:188mm;break-after:page;display:flex;flex-direction:column;justify-content:center;gap:8mm;text-align:center}#print section:last-child{break-after:auto}
 #print h2{font-size:24pt}#print p{margin:4px 0 0;font-size:13pt}#print svg{width:100%;height:auto}#print img{display:block;margin:0 auto;max-width:240mm;max-height:160mm}#print section:has(img){gap:3mm}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
@@ -51,7 +52,7 @@ ol{padding-left:24px;margin:0 0 12px}li{margin:8px 0;overflow-wrap:anywhere}li b
 <div class="row" id="res" aria-live="polite"></div>
 </header>
 <main>
-<div class="row top"><h2 id="t2"></h2><div class="row" id="gor" role="group" aria-label="Görünüm"><button data-g="3">3 boyutlu</button><button data-g="2">2 boyutlu</button></div></div>
+<div class="row top"><h2 id="t2"></h2><div class="row" id="gor" role="group" aria-label="Görünüm"><button data-g="3">3 boyutlu</button><button data-g="2">2 boyutlu</button><a class="dugme" id="pdf" href="kat-planlari-A4.pdf" download="Mehmet-Akif-Ersoy-kat-planlari.pdf">PDF indir</a></div></div>
 <section id="g3">
 <div id="three">3B model yükleniyor…</div>
 <div class="row alt"><button id="in" aria-label="Yakınlaştır">+</button><button id="out" aria-label="Uzaklaştır">−</button><button id="sola" aria-label="Sola döndür">Sola</button><button id="saga" aria-label="Sağa döndür">Sağa</button><button id="up">Üstten</button><button id="reset">Sıfırla</button></div>
