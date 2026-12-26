@@ -1,0 +1,4 @@
+{"name":"Okul kat planları","short_name":"Kat Planı","lang":"tr","start_url":"./","display":"browser","background_color":"#17408b","theme_color":"#17408b","icons":[
+{"src":"simge-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+{"src":"simge-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+{"src":"simge-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
